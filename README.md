@@ -2,10 +2,9 @@
 
 Downloads PDF versions of Toyota Service Manuals from TIS.
 
-Bought a 48-hour subscription to Toyota's Service Manuals (Tech Info) and want to save manuals permanently?
-Here's the repo for you.
+This is an unofficial utility for Toyota Technical Information System (TIS). A subscription does not necessarily authorize automated downloading or permanent retention. Verify the applicable terms before use.
 
-These manuals are copyrighted by Toyota, so don't share them!
+These manuals are copyrighted by Toyota. Use this software only with authorized access and in accordance with the applicable Toyota TIS terms, including restrictions on automated access, downloading, retention, and redistribution.
 
 (I've also written a Ford manual downloader, available [here](https://github.com/iamtheyammer/fetch-ford-service-manuals)).
 
@@ -19,13 +18,11 @@ These manuals are copyrighted by Toyota, so don't share them!
 
 ### Set up Node and Yarn
 
-If Node.js >v16.3 and `yarn` are on your system, skip these steps.
+Playwright 1.66.0 declares Node.js 20 or newer as its minimum requirement. Use a currently supported Node.js release. Node.js 26.13.0 and Yarn Classic 1.22.22 were used for local Windows testing.
 
-1. Install Node.js 16.3 or newer (with corepack)-- you can find instructions for your OS on Google.
-   Generically, Windows users should install either in WSL or via https://nodejs.org,
-   Mac users should install via [Homebrew](https://brew.sh),
-   and Linux users should follow instructions online for their distro.
-2. Run `corepack enable`-- this gets Yarn working.
+Stable native watch mode is available in Node.js 20.13.0, 22.0.0, and later supported release lines.
+
+Install Node.js from https://nodejs.org. Yarn Classic can be invoked without Corepack using `npx --yes --package=yarn@1.22.22 yarn`. If Yarn is not installed globally, replace the initial `yarn` in every command below with `npx --yes --package=yarn@1.22.22 yarn`. Windows PowerShell users can use `npx.cmd` if PowerShell script execution is restricted.
 
 ### Get code and dependencies
 
@@ -33,8 +30,8 @@ Since this project uses Playwright (a headless browser interop library), we'll n
 
 1. Clone this repository to your system with `git clone https://github.com/iamtheyammer/fetch-toyota-service-manuals`
 2. Move into the new folder with `cd fetch-toyota-service-manuals`
-3. Run `yarn` to install dependencies according to the lockfile.
-4. Run `yarn playwright-setup` to download and set up Playwright (**this is important!**)
+3. Run `yarn install --frozen-lockfile` to install dependencies according to the lockfile.
+4. On Linux, run `yarn playwright-setup`. On Windows or macOS, run `yarn playwright-setup:windows` or `yarn playwright install chromium`.
 
 ### Get your car's manual IDs
 
@@ -120,6 +117,8 @@ This will only work if `index.html` is in the same directory as `toc.js`, and th
 
 ## All command-line options
 
+**Security note:** Passwords and session cookies supplied through command-line arguments may be exposed in shell history or process listings. Never publish credentials, session cookies, or authentication logs.
+
 Run `yarn start --help`, or see below:
 
 ```
@@ -148,17 +147,9 @@ Options
 
 Questions I think someone might ask, not questions anyone has ever asked before.
 
-### Why does Node spit out a certificate warning?
+### What should I do if a TLS certificate error occurs?
 
-You might see a warning like the following print out after `Logging into TIS...`:
-
-```
-(node:94450) Warning: Setting the NODE_TLS_REJECT_UNAUTHORIZED environment variable to '0' makes TLS connections and HTTPS requests insecure by disabling certificate verification.
-(Use `node --trace-warnings ...` to show where the warning was created)
-```
-
-Node.js doesn't seem to accept Toyota's SSL certificate, so this is required to stop Axios
-(which is used for login and downloading EWDs) from failing every request.
+TLS certificate verification must remain enabled. Do not set `NODE_TLS_REJECT_UNAUTHORIZED=0` or bypass certificate validation. Check the system clock, trusted certificate authorities, Node.js version, and network configuration. Current Toyota TIS connectivity has not been verified.
 
 ### Which vehicles does this work with?
 
@@ -169,7 +160,7 @@ All the ones I've tested. Just for fun, I tried:
 - 2017 Prius
 - 2021 Tacoma
 
-All worked flawlessly!
+These are historical results reported by the original author. Current Toyota TIS compatibility has not been independently verified.
 
 ### How do you avoid the one-session-at-a-time requirement when using Playwright _and_ axios?
 
@@ -204,3 +195,10 @@ as the function for fetching and saving pages is recursive, meaning I'd actually
 No, but a lot of the code is shared and similar. Unlike Ford, Toyota actually seems to require session cookies
 to download manual pages, so getting HTML files with non-embedded images isn't very helpful.
 This downloader PDFs every page before saving.
+
+
+## Local validation
+
+Local Windows testing on December 12, 2026, passed TypeScript compilation, Chromium installation, XML parsing, cookie storage, PDF generation, and JavaScript and TypeScript watch-mode restart. A separate clean installation using the frozen Yarn lockfile and disabled lifecycle scripts completed successfully without changing the lockfile. The Yarn security audit reported zero known vulnerabilities across 85 dependencies at the time of testing.
+
+Linux, macOS, and authenticated Toyota TIS workflows have not yet been validated. Local component tests do not establish end-to-end Toyota TIS compatibility.
